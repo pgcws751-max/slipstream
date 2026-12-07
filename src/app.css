@@ -15,7 +15,7 @@ html, body { margin: 0; }
 body { background: var(--bg); color: var(--ink); font: 16px/1.55 'Noto Sans KR', system-ui, sans-serif; overflow-x: clip; }
 h1, h2 { font-family: var(--display); font-weight: 400; letter-spacing: -0.01em; }
 button { font: inherit; cursor: pointer; }
-input[type='text'], input[type='email'] { width: 100%; font: inherit; font-size: 16px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); }
+input[type='text'], input[type='email'], input[type='time'], input[type='date'], input[type='number'], select { width: 100%; font: inherit; font-size: 16px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); }
 input:focus-visible, button:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
 input[type='range'] { flex: 1; min-width: 140px; accent-color: var(--red); height: 44px; }
 .chip { font-size: 15px; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
@@ -28,3 +28,11 @@ input[type='range'] { flex: 1; min-width: 140px; accent-color: var(--red); heigh
 .ghost:hover { border-color: var(--ink); }
 .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .lvl { font-family: var(--display); font-size: 26px; width: 2.4em; text-align: right; white-space: nowrap; }
+.field { display: grid; gap: 4px; font-size: 14px; color: var(--mut); }
+.btn { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--navy); color: var(--bg); font-size: 15px; font-weight: 700; }
+.btn.red { background: var(--red); color: #fff; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.muted { color: var(--mut); }
+.page-h { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 16px; }
+.page-h h1 { margin: 2px 0 0; font-size: 34px; line-height: 1.05; }
+.page-h .sub { font-size: 14px; color: var(--mut); }

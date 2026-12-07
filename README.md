@@ -1,19 +1,24 @@
 # Slipstream
 
-하기 싫은 마음(저항)은 그대로 두고, **딱 몇 분만 시작**하게 돕는 앱.
+**의지보다 설계.** 하루 일과가 계획을, 계획이 결과를 만들도록 그 사이에 생기는 저항을 미리 없애는 플래너.
 
-1. 미루고 있는 일을 적고
-2. 지금 느끼는 저항(막막함·두려움·지루함·완벽주의·피곤함·딴짓 유혹)과 강도를 고르면 맞춤 조언이 나오고
-3. 2분 안에 끝나는 아주 작은 첫 걸음을 정한 뒤
-4. 2·5·10·25분 타이머로 출발합니다.
+## MVP 기능
 
-끝나면 남은 저항을 기록해 "시작하고 나면 저항이 평균 몇 점 줄었는지", 최근 4주 시작 달력, 연속 일수를 보여 줍니다.
+| 탭 | 지금 되는 것 |
+| --- | --- |
+| **오늘** | 할 일이 빈 시간에 자동 배치된 타임라인, 아침/오후 브리핑, 버퍼, 저항 예보, 일정이 밀리면 자동 재배치 제안(바뀌는 내용과 이유를 보여 주고 적용), 고정 일정 추가, **출발**(첫 걸음 + 5분 타이머), **못 했어요**(이유 원터치 → 오늘 다른 시간/내일로) |
+| **계획** | 목표 + 마감 → 마일스톤·할 일로 쪼개기(템플릿), 진행률, 지연 조기 경보, 오늘 배치된 일, 할 일·마일스톤 편집, 하루 설정 |
+| **결과** | 최근 7일 계획 대비 실제, 흐름 유지율, 끝낸 일 |
+| **걸림돌** | 못 한 이유 통계와 다음 계획 제안 |
+| AI 버튼 | 자리만 있음 (다음 단계) |
+
+자동 배치 규칙은 [`src/lib/scheduler.ts`](src/lib/scheduler.ts) 맨 위 주석에 있습니다.
 
 ## 기술 스택
 
-- [SvelteKit 3](https://svelte.dev/docs/kit) + Svelte 5 (runes), TypeScript, SPA(`ssr = false`)
-- [Supabase](https://supabase.com): 이메일 매직 링크 로그인 + `starts` 테이블(RLS로 본인 행만)
-- 로그인 전에는 브라우저 localStorage에 저장, 처음 로그인하면 기기 기록을 계정으로 옮김
+- SvelteKit 3 + Svelte 5 (runes), TypeScript, SPA(`ssr = false`), Vitest
+- Supabase: 이메일 매직 링크 로그인, 모든 테이블 RLS(본인 행만)
+- 로그인 전에는 브라우저 localStorage에 저장, 처음 로그인하면 기기 데이터를 계정으로 옮김
 
 ## 시작하기
 
@@ -26,30 +31,33 @@ npm run dev
 | 명령 | 설명 |
 | --- | --- |
 | `npm run dev` | 개발 서버 (http://localhost:5173) |
+| `npm test` | 자동 배치·재배치 단위 테스트 |
 | `npm run check` | 타입·Svelte 검사 |
 | `npm run build` | 프로덕션 빌드 |
 
 ## Supabase
 
-- 프로젝트: `slipstream` (ap-northeast-2, 서울)
-- 스키마: [`supabase/migrations`](supabase/migrations) — 이미 원격 프로젝트에 적용됨
-- **할 일**: Supabase 대시보드 → Authentication → URL Configuration 에서
-  Site URL과 Redirect URLs에 `http://localhost:5173` 과 배포 주소를 추가해야 매직 링크가 앱으로 돌아옵니다.
+- 프로젝트: `slipstream` (ap-northeast-2, 서울). 스키마: [`supabase/migrations`](supabase/migrations) — 원격에 적용됨
+- 테이블: `goals` → `milestones` → `tasks`, `fixed_events`(date 없으면 매일), `plan_blocks`(하루 계획), `obstacles`(걸림돌), `starts`(출발 기록), `settings`
+- **할 일**: 대시보드 → Authentication → URL Configuration 에서 Site URL·Redirect URLs에 `http://localhost:5173`과 배포 주소 추가
 
 ## 구조
 
 ```
 src/
-  env.ts                    환경변수 정의 (SvelteKit 3 defineEnvVars)
-  lib/supabase.ts           Supabase 클라이언트 (설정 없으면 null → 로컬 전용)
-  lib/store.svelte.ts       기록 저장소 (local ↔ Supabase, 파생 통계)
-  lib/feels.ts              저항 종류별 조언·첫 걸음 예시
-  lib/components/           Dial(타이머), History(달력·기록), Auth(로그인)
-  routes/+page.svelte       4단계 입력 + 타이머 흐름
-docs/                       기획·결정 기록
+  env.ts                      환경변수 정의 (defineEnvVars)
+  lib/scheduler.ts            자동 배치·재배치 (순수 함수) + scheduler.test.ts
+  lib/planner.ts              진행률, 지연 경보, 목표 쪼개기 템플릿
+  lib/data.svelte.ts          데이터 저장소 (localStorage ↔ Supabase)
+  lib/components/             Dial, Sheet, TabBar, GoalCard, QuickAdd,
+                              StartSheet, SkipSheet, FixedSheet, ReplanSheet, Auth
+  routes/+page.svelte         오늘
+  routes/plan|results|obstacles
+docs/                         기획·결정 기록
 ```
 
-## 배포
+## 다음 단계
 
-`@sveltejs/adapter-auto` 사용 중. Vercel·Netlify·Cloudflare Pages에 연결하면 자동 인식됩니다.
-배포 환경변수에 `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_PUBLISHABLE_KEY` 를 넣어 주세요.
+- AI 쪼개기·AI 비서 (Supabase Edge Function + Claude API, API 키 필요)
+- 매일 반복하는 할 일, 결과물 기록, 알림/PWA
+- 배포 (Vercel 등)
