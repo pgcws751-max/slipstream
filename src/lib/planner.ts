@@ -44,7 +44,7 @@ export function goalStat(goal: Goal, milestones: Milestone[], tasks: Task[], tod
 
 /**
  * 목표 쪼개기 (템플릿). 마감까지 기간을 준비 / 본 작업 / 마무리로 나눠 마일스톤과 첫 할 일을 제안.
- * AI 쪼개기는 다음 단계에서 이 자리를 대신합니다.
+ * 로그인 전이거나 AI 호출이 실패하면 이 템플릿을 씁니다 (AI 쪼개기: ai.ts aiBreakdown).
  */
 export function breakdown(title: string, today: string, due: string | null) {
 	const span = due ? Math.max(3, daysBetween(today, due)) : 28;

@@ -2,6 +2,7 @@
 	import { data } from '#lib/data.svelte.ts';
 	import { addDays, dayKey, hhmm, parseHHMM } from '#lib/date.ts';
 	import { breakdown } from '#lib/planner.ts';
+	import { aiBreakdown, aiReady, type AiMilestone } from '#lib/ai.ts';
 	import GoalCard from '#lib/components/GoalCard.svelte';
 	import QuickAdd from '#lib/components/QuickAdd.svelte';
 	import Auth from '#lib/components/Auth.svelte';
@@ -19,13 +20,25 @@
 	let due = $state(addDays(today, 28));
 	let openId = $state<string | null>(null);
 	let busy = $state(false);
+	let note = $state('');
+	const useAi = $derived(aiReady());
 
 	async function split(e: SubmitEvent) {
 		e.preventDefault();
 		if (!title.trim() || busy) return;
 		busy = true;
+		note = '';
+		let plan: AiMilestone[] = breakdown(title.trim(), today, due || null);
+		if (useAi) {
+			try {
+				const res = await aiBreakdown(title.trim(), today, due || null);
+				if (res.length) plan = res;
+				else note = 'AI가 빈 답을 줘서 기본 틀로 쪼갰어요.';
+			} catch (err) {
+				note = `AI 쪼개기를 못 해서 기본 틀로 쪼갰어요. (${(err as Error).message})`;
+			}
+		}
 		const g = await data.insert('goals', { title: title.trim(), due_date: due || null, archived: false });
-		const plan = breakdown(title.trim(), today, due || null);
 		for (const [i, m] of plan.entries()) {
 			const ms = await data.insert('milestones', { goal_id: g.id, title: m.title, due_date: m.due_date, position: i });
 			for (const t of m.tasks)
@@ -57,9 +70,13 @@
 	<input id="gt" type="text" maxlength="120" placeholder="예: 1월까지 포트폴리오 사이트 완성" bind:value={title} />
 	<div class="row">
 		<label class="field due">마감<input type="date" min={today} bind:value={due} /></label>
-		<button class="btn red" disabled={!title.trim() || busy}>쪼개기</button>
+		<button class="btn red" disabled={!title.trim() || busy}>{busy ? (useAi ? 'AI가 쪼개는 중…' : '쪼개는 중…') : useAi ? 'AI로 쪼개기' : '쪼개기'}</button>
 	</div>
-	<p class="muted hint">준비 · 본 작업 · 마무리로 나눈 뒤 첫 할 일을 넣어 드려요. 편집에서 자유롭게 고치세요.</p>
+	{#if note}<p class="hint warn" role="status">{note}</p>{/if}
+	<p class="muted hint">
+		{#if useAi}AI가 단계별 마일스톤과 바로 시작할 수 있는 할 일로 나눠 드려요. 편집에서 자유롭게 고치세요.
+		{:else}준비 · 본 작업 · 마무리로 나눠 드려요. 로그인하면 AI가 목표에 맞게 쪼개 줘요.{/if}
+	</p>
 </form>
 
 <div class="list">
@@ -104,6 +121,7 @@
 	.split .row { align-items: flex-end; flex-wrap: nowrap; }
 	.due { flex: 1; }
 	.hint { margin: 0; font-size: 13px; }
+	.warn { color: var(--red); }
 	.list { display: grid; gap: 14px; }
 	.box { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: grid; gap: 8px; }
 	.box h2 { margin: 0; font-size: 18px; }

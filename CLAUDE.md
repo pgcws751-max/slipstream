@@ -10,3 +10,4 @@
 - 데이터는 `data.svelte.ts`의 `data.insert/update/remove/replaceDay`로만 바꿉니다 (로그인 전 localStorage, 후 Supabase).
 - 배치 로직은 `scheduler.ts`(순수 함수)에 두고 `scheduler.test.ts`에 테스트를 추가합니다.
 - 변경 후 `npm test`, `npm run check`, `npm run build` 가 통과해야 합니다.
+- AI: Supabase Edge Function `supabase/functions/ai/index.ts`(action `breakdown`/`chat`, 모델 `claude-opus-5-5`, 서버 측 fallback 사용). 함수 안에서 로그인 확인, `ai_calls`로 24시간 50회 제한. 클라이언트는 `src/lib/ai.ts`. AI 비서 도구 제안은 사용자가 "적용"을 눌러야 `applyAction`으로 반영. 함수 수정 후 원격에 다시 배포. API 키는 Supabase Edge Function 비밀 `ANTHROPIC_API_KEY`(코드·채팅에 넣지 않음).

@@ -72,3 +72,11 @@ docs/                         기획·결정 기록
 
 - AI 쪼개기·AI 비서 (Supabase Edge Function + Claude API, API 키 필요)
 - 매일 반복하는 할 일, 결과물 기록, 알림/PWA
+
+## AI 기능
+
+- **AI로 쪼개기** (계획 탭): 목표와 마감을 적으면 마일스톤과 할 일(첫 걸음 포함)로 나눕니다. 로그인 전이나 실패 시 기본 틀을 씁니다.
+- **AI 비서** (오늘 탭 오른쪽 아래 버튼): "오늘 뭐부터 하지?", "오후 일정 취소됐어", "이번 달 목표 어떻게 돼가?" 같은 질문에 답하고, 일정 변경을 제안합니다. "적용"을 누르면 반영 후 바로 다시 배치합니다.
+- 구조: 브라우저 → Supabase Edge Function `ai` → Claude API. 로그인 필요, 하루(24시간) 50회 제한.
+- 설정: Supabase 대시보드 → Edge Functions → Secrets 에 `ANTHROPIC_API_KEY` 추가.
+- 함수 다시 배포: `supabase functions deploy ai --no-verify-jwt --project-ref gutkvtvptbkkhhhahxzw`

@@ -9,7 +9,8 @@
 	import StartSheet from '#lib/components/StartSheet.svelte';
 	import SkipSheet from '#lib/components/SkipSheet.svelte';
 	import FixedSheet from '#lib/components/FixedSheet.svelte';
-	import Sheet from '#lib/components/Sheet.svelte';
+	import AiSheet from '#lib/components/AiSheet.svelte';
+	import { tick } from 'svelte';
 
 	let clock = $state(new Date());
 	onMount(() => {
@@ -74,6 +75,12 @@
 	let aiOpen = $state(false);
 	let startTask = $state<Task | null>(null);
 	let skipTask = $state<Task | null>(null);
+
+	/** AI 제안을 사용자가 적용했으면 바로 다시 배치 */
+	async function aiApplied() {
+		await tick();
+		await data.replaceDay(today, proposal.blocks);
+	}
 
 	async function applyReplan() {
 		await data.replaceDay(today, proposal.blocks);
@@ -170,9 +177,7 @@
 <StartSheet task={startTask} onclose={() => (startTask = null)} />
 <SkipSheet task={skipTask} onclose={() => (skipTask = null)} ondone={skip} />
 <FixedSheet open={fixedOpen} onclose={() => (fixedOpen = false)} onsaved={() => {}} />
-<Sheet open={aiOpen} title="AI 비서" onclose={() => (aiOpen = false)}>
-	<p class="muted">"오늘 뭐부터 하지?", "오후 일정 취소됐어" 같은 질문에 답하는 AI 비서는 다음 단계에서 열려요.</p>
-</Sheet>
+<AiSheet open={aiOpen} {today} {now} onclose={() => (aiOpen = false)} onapplied={aiApplied} />
 
 <style>
 	.tot { text-align: right; font-size: 13px; color: var(--mut); }
