@@ -56,11 +56,17 @@ src/
 docs/                         기획·결정 기록
 ```
 
-## 배포 (Vercel)
+## 배포 (GitHub Pages)
 
-`@sveltejs/adapter-vercel` 사용. Vercel에서 이 GitHub 저장소를 Import 하면 `main`에 push할 때마다 자동 배포됩니다.
-Supabase URL·publishable 키는 `src/env.ts`에 기본값이 있어 환경변수 없이도 빌드됩니다 (다른 프로젝트를 쓰려면 Vercel 환경변수 `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_PUBLISHABLE_KEY`로 덮어쓰기).
-배포 주소는 Supabase → Authentication → URL Configuration의 Site URL·Redirect URLs에 추가해야 로그인 링크가 동작합니다.
+약속(yaksok-1)과 같은 방식입니다. `main`에 push하면 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)이
+테스트 → 빌드(`BASE_PATH=/slipstream`) → GitHub Pages 배포를 합니다.
+
+- 주소: https://pgcws751-max.github.io/slipstream/
+- 처음 한 번: 저장소 Settings → Pages → Source 를 **GitHub Actions** 로 설정
+- 무료 계정은 **공개 저장소**에서만 Pages를 쓸 수 있습니다 (비공개는 GitHub Pro 필요)
+- `@sveltejs/adapter-static` + SPA fallback(`404.html`). Vercel·Netlify에 올려도 그대로 동작합니다.
+- Supabase URL·publishable 키는 `src/env.ts`에 기본값이 있어 환경변수 없이 빌드됩니다.
+- 로그인 링크가 돌아오게 Supabase → Authentication → URL Configuration 에 배포 주소를 추가하세요.
 
 ## 다음 단계
 

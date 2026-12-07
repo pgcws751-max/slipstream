@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { supabase } from '#lib/supabase.ts';
 	import { data } from '#lib/data.svelte.ts';
+	import { resolve } from '$app/paths';
 
 	let email = $state('');
 	let status = $state<'idle' | 'sending' | 'sent' | 'error'>('idle');
@@ -10,7 +11,7 @@
 		e.preventDefault();
 		if (!supabase) return;
 		status = 'sending';
-		const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin } });
+		const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: new URL(resolve('/'), location.origin).href } });
 		if (error) {
 			status = 'error';
 			msg = error.message;
