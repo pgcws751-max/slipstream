@@ -128,3 +128,12 @@ export async function applyAction(a: AiAction) {
 			return data.remove('fixed_events', a.input.fixed_id);
 	}
 }
+
+export async function aiProgram(request: string, minutes: number) {
+	const res = await call<{ title: string; items: { name: string; minutes: number; detail: string }[] }>({ action: 'program', request, minutes });
+	const items = (res.items ?? [])
+		.filter((i) => i.name)
+		.map((i) => ({ name: i.name.slice(0, 40), minutes: Math.min(120, Math.max(1, Math.round(Number(i.minutes) || 5))), detail: (i.detail ?? '').slice(0, 200) }));
+	if (!items.length) throw new Error('AI가 프로그램을 만들지 못했어요. 다시 시도해 주세요.');
+	return { title: (res.title || '추천 운동').slice(0, 40), items };
+}

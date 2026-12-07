@@ -51,6 +51,28 @@ const BREAKDOWN_SCHEMA = {
 	additionalProperties: false
 };
 
+const PROGRAM_SCHEMA = {
+	type: 'object',
+	properties: {
+		title: { type: 'string' },
+		items: {
+			type: 'array',
+			items: {
+				type: 'object',
+				properties: {
+					name: { type: 'string' },
+					minutes: { type: 'integer' },
+					detail: { type: 'string', description: '횟수·세트·강도를 구체적으로' }
+				},
+				required: ['name', 'minutes', 'detail'],
+				additionalProperties: false
+			}
+		}
+	},
+	required: ['title', 'items'],
+	additionalProperties: false
+};
+
 const obj = (properties: Record<string, unknown>) => ({
 	type: 'object' as const,
 	properties,
@@ -119,8 +141,8 @@ Deno.serve(async (req: Request) => {
 	} catch {
 		return json({ error: '요청 형식이 잘못됐어요.' }, 400);
 	}
-	const kind = body.action === 'breakdown' ? 'breakdown' : body.action === 'chat' ? 'chat' : null;
-	if (!kind) return json({ error: 'action은 breakdown 또는 chat 이어야 해요.' }, 400);
+	const kind = body.action === 'breakdown' || body.action === 'chat' || body.action === 'program' ? body.action : null;
+	if (!kind) return json({ error: 'action은 breakdown, chat, program 중 하나여야 해요.' }, 400);
 
 	// 하루 사용 한도
 	const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
@@ -157,6 +179,29 @@ Deno.serve(async (req: Request) => {
 			});
 			if (res.stop_reason === 'refusal') return json({ error: '이 목표는 AI가 도와드리기 어려워요.' }, 422);
 			if (res.stop_reason === 'max_tokens') return json({ error: '답이 너무 길어져 중단됐어요. 목표를 조금 좁혀 주세요.' }, 422);
+			const text = res.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('');
+			return json(JSON.parse(text));
+		}
+
+		if (kind === 'program') {
+			const request = String(body.request ?? '').slice(0, 300);
+			const minutes = Math.min(240, Math.max(10, Number(body.minutes) || 30));
+			const res = await client.beta.messages.create({
+				model: MODEL,
+				max_tokens: 8000,
+				betas: ['server-side-fallback-2026-07-01'],
+				fallbacks: 'default',
+				output_config: { effort: 'low', format: { type: 'json_schema', schema: PROGRAM_SCHEMA } },
+				system: `${TONE}
+너는 운동 코치다. 집이나 동네에서 장비 없이 할 수 있는 ${minutes}분 운동 프로그램을 짠다.
+- 준비운동으로 시작하고 정리운동으로 끝낸다. 항목은 3~6개, minutes 합계는 정확히 ${minutes}.
+- detail 에는 횟수·세트·속도 등 바로 따라 할 수 있게 적는다.
+- 통증·질환을 말하면 무리 없는 동작으로 바꾸고, 통증이 있으면 멈추라고 detail 에 적는다. 의학적 진단은 하지 않는다.
+- title 은 짧게 (예: "무릎 편한 걷기 루틴").`,
+				messages: [{ role: 'user', content: `요청: ${request}` }]
+			});
+			if (res.stop_reason === 'refusal') return json({ error: '이 요청은 AI가 도와드리기 어려워요.' }, 422);
+			if (res.stop_reason === 'max_tokens') return json({ error: '답이 너무 길어져 중단됐어요. 다시 시도해 주세요.' }, 422);
 			const text = res.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('');
 			return json(JSON.parse(text));
 		}

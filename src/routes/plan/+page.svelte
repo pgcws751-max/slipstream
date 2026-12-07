@@ -6,6 +6,7 @@
 	import GoalCard from '#lib/components/GoalCard.svelte';
 	import QuickAdd from '#lib/components/QuickAdd.svelte';
 	import Auth from '#lib/components/Auth.svelte';
+	import RoutineSettings from '#lib/components/RoutineSettings.svelte';
 	import { fmtLen } from '#lib/date.ts';
 	import type { Settings } from '#lib/types.ts';
 
@@ -98,6 +99,11 @@
 			{/each}
 		</ul>
 		<QuickAdd placeholder="할 일 추가" onadd={(title, minutes) => data.insert('tasks', { goal_id: null, milestone_id: null, title, minutes, due_date: null, priority: 2, status: 'todo', first_step: '', defer_until: null, done_at: null })} />
+	</section>
+
+	<section class="box">
+		<h2>운동 루틴 · 알림</h2>
+		<RoutineSettings />
 	</section>
 
 	<section class="box">

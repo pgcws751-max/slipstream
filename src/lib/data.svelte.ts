@@ -2,7 +2,7 @@ import type { User } from '@supabase/supabase-js';
 import { supabase } from './supabase.ts';
 import { addDays, dayKey } from './date.ts';
 import type { Draft } from './scheduler.ts';
-import { DEFAULT_SETTINGS, type FixedEvent, type Goal, type Milestone, type Obstacle, type PlanBlock, type Settings, type Start, type Task } from './types.ts';
+import { DEFAULT_SETTINGS, type FixedEvent, type Goal, type Guardian, type Milestone, type Mission, type Obstacle, type PlanBlock, type Routine, type RoutineLog, type Settings, type Start, type Task } from './types.ts';
 
 export type Tables = {
 	goals: Goal[];
@@ -12,16 +12,20 @@ export type Tables = {
 	plan_blocks: PlanBlock[];
 	obstacles: Obstacle[];
 	starts: Start[];
+	routines: Routine[];
+	routine_logs: RoutineLog[];
+	missions: Mission[];
+	guardians: Guardian[];
 };
 export type TableName = keyof Tables;
 type Row<T extends TableName> = Tables[T][number];
 
 /** 외래 키 순서 (로그인 시 기기 데이터를 옮길 때) */
-const ORDER: TableName[] = ['goals', 'milestones', 'tasks', 'fixed_events', 'plan_blocks', 'obstacles', 'starts'];
+const ORDER: TableName[] = ['goals', 'milestones', 'tasks', 'fixed_events', 'plan_blocks', 'obstacles', 'starts', 'routines', 'routine_logs', 'missions', 'guardians'];
 const LOCAL_KEY = 'slipstream:data:v2';
 const SETTINGS_KEY = 'slipstream:settings';
 
-const empty = (): Tables => ({ goals: [], milestones: [], tasks: [], fixed_events: [], plan_blocks: [], obstacles: [], starts: [] });
+const empty = (): Tables => ({ goals: [], milestones: [], tasks: [], fixed_events: [], plan_blocks: [], obstacles: [], starts: [], routines: [], routine_logs: [], missions: [], guardians: [] });
 
 function readLocal<T>(key: string, fallback: T): T {
 	try {
@@ -50,6 +54,8 @@ class Data {
 	user = $state<User | null>(null);
 	ready = $state(false);
 	error = $state('');
+	/** 로그인 후 서버 데이터를 다 받아왔는지 */
+	synced = $state(false);
 
 	get remote() {
 		return !!(supabase && this.user);
@@ -79,6 +85,7 @@ class Data {
 
 	private async setUser(u: User | null) {
 		this.user = u;
+		this.synced = false;
 		if (!u) return this.loadLocal();
 		await this.migrateLocal();
 		await this.fetchAll();
@@ -109,7 +116,11 @@ class Data {
 			fixed_events: supabase.from('fixed_events').select('*').order('start_min'),
 			plan_blocks: supabase.from('plan_blocks').select('*').gte('date', since).order('start_min'),
 			obstacles: supabase.from('obstacles').select('*').order('created_at', { ascending: false }).limit(300),
-			starts: supabase.from('starts').select('*').order('started_at', { ascending: false }).limit(300)
+			starts: supabase.from('starts').select('*').order('started_at', { ascending: false }).limit(300),
+			routines: supabase.from('routines').select('*').order('created_at'),
+			routine_logs: supabase.from('routine_logs').select('*').gte('date', addDays(dayKey(new Date()), -60)).order('date'),
+			missions: supabase.from('missions').select('*').order('created_at', { ascending: false }).limit(100),
+			guardians: supabase.from('guardians').select('*').order('created_at')
 		};
 		const next = empty();
 		const res = await Promise.all(ORDER.map((k) => q[k]));
@@ -121,10 +132,11 @@ class Data {
 			}
 			(next[k] as unknown[]) = data ?? [];
 		}
-		const s = await supabase.from('settings').select('day_start,day_end,focus_max,buffer_every,buffer_min').maybeSingle();
-		if (s.data) this.settings = s.data as Settings;
+		const s = await supabase.from('settings').select('day_start,day_end,focus_max,buffer_every,buffer_min,display_name').maybeSingle();
+		if (s.data) this.settings = { ...DEFAULT_SETTINGS, ...(s.data as Settings) };
 		this.t = next;
 		this.error = '';
+		this.synced = true;
 	}
 
 	private async remoteDo(label: string, p: PromiseLike<{ error: { message: string } | null }>) {

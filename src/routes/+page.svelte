@@ -10,6 +10,7 @@
 	import SkipSheet from '#lib/components/SkipSheet.svelte';
 	import FixedSheet from '#lib/components/FixedSheet.svelte';
 	import AiSheet from '#lib/components/AiSheet.svelte';
+	import RoutineCard from '#lib/components/RoutineCard.svelte';
 	import { tick } from 'svelte';
 
 	let clock = $state(new Date());
@@ -109,6 +110,8 @@
 	</div>
 	<div class="tot">집중 <b>{fmtLen(focus)}</b><br />버퍼 <b>{fmtLen(buffer)}</b></div>
 </header>
+
+<RoutineCard {clock} />
 
 {#if briefing}
 	<section class="brief" aria-label="브리핑">

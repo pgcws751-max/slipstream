@@ -80,3 +80,12 @@ docs/                         기획·결정 기록
 - 구조: 브라우저 → Supabase Edge Function `ai` → Claude API. 로그인 필요, 하루(24시간) 50회 제한.
 - 설정: Supabase 대시보드 → Edge Functions → Secrets 에 `ANTHROPIC_API_KEY` 추가.
 - 함수 다시 배포: `supabase functions deploy ai --no-verify-jwt --project-ref gutkvtvptbkkhhhahxzw`
+
+## 운동 루틴 · 알림 · 미션
+
+- 로그인하면 추천 운동 30분(빠르게 걷기)이 매일 19:00에 등록됩니다. 계획 탭 → "운동 루틴 · 알림"에서 시각·프로그램(추천 3종 / AI 추천)·미션 단계를 바꿉니다.
+- 알림(폰 푸시): 시작 10분 전 → 시작 → 끝 → 끝나고 1시간 안에 완료가 없으면 '못 함' 처리 + 다음 일정 안내. 완료하면 앱에서 수고 메시지.
+- 보호자 문자: 시작 · 완료 · 못 함 · 미션 결과.
+- 미션: 3일 → 1주 → 1달. 매일 하면 성공(응원 메시지, 다음 단계), 하루 놓치면 같은 단계 다시(노력 메시지).
+- 아이폰 푸시: 사파리 → 공유 → "홈 화면에 추가" 후 홈 화면 아이콘으로 열어 알림 켜기.
+- 문자 발송 설정: SOLAPI 가입, 발신번호 등록 후 Supabase Edge Function Secrets 에 `SOLAPI_API_KEY`, `SOLAPI_API_SECRET`, `SOLAPI_SENDER` 추가.

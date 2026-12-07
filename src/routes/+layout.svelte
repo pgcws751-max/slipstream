@@ -4,10 +4,20 @@
 	import favicon from '#lib/assets/favicon.svg';
 	import TabBar from '#lib/components/TabBar.svelte';
 	import { data } from '#lib/data.svelte.ts';
+	import { ensureRoutine } from '#lib/routine.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
-	onMount(() => void data.init());
+	onMount(() => {
+		void data.init();
+		// 다른 기기·서버(알림 함수)가 바꾼 기록을 다시 받아옴
+		const onVis = () => document.visibilityState === 'visible' && data.remote && void data.fetchAll();
+		document.addEventListener('visibilitychange', onVis);
+		return () => document.removeEventListener('visibilitychange', onVis);
+	});
+	$effect(() => {
+		if (data.synced) void ensureRoutine();
+	});
 </script>
 
 <svelte:head>

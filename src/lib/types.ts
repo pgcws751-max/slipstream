@@ -40,6 +40,26 @@ export type Start = {
 	minutes: number;
 	started_at: string;
 };
-export type Settings = { day_start: number; day_end: number; focus_max: number; buffer_every: number; buffer_min: number };
+export type Settings = { day_start: number; day_end: number; focus_max: number; buffer_every: number; buffer_min: number; display_name: string };
 
-export const DEFAULT_SETTINGS: Settings = { day_start: 420, day_end: 1320, focus_max: 240, buffer_every: 90, buffer_min: 15 };
+export const DEFAULT_SETTINGS: Settings = { day_start: 420, day_end: 1320, focus_max: 240, buffer_every: 90, buffer_min: 15, display_name: '' };
+
+export type { ProgramItem } from '../../supabase/functions/_shared/routine.ts';
+import type { ProgramItem } from '../../supabase/functions/_shared/routine.ts';
+export type Routine = {
+	id: string;
+	title: string;
+	start_min: number;
+	minutes: number;
+	remind_before: number;
+	program: ProgramItem[];
+	mission_days: 3 | 7 | 30;
+	mission_start: string;
+	tz: string;
+	fixed_id: string | null;
+	active: boolean;
+	created_at: string;
+};
+export type RoutineLog = { id: string; routine_id: string; date: string; status: 'started' | 'done' | 'missed'; started_at: string | null; done_at: string | null; created_at: string };
+export type Mission = { id: string; routine_id: string; days: number; start_date: string; end_date: string; status: 'success' | 'failed'; created_at: string };
+export type Guardian = { id: string; name: string; phone: string; active: boolean; created_at: string };
