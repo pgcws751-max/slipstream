@@ -56,8 +56,13 @@ src/
 docs/                         기획·결정 기록
 ```
 
+## 배포 (Vercel)
+
+`@sveltejs/adapter-vercel` 사용. Vercel에서 이 GitHub 저장소를 Import 하면 `main`에 push할 때마다 자동 배포됩니다.
+Supabase URL·publishable 키는 `src/env.ts`에 기본값이 있어 환경변수 없이도 빌드됩니다 (다른 프로젝트를 쓰려면 Vercel 환경변수 `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_PUBLISHABLE_KEY`로 덮어쓰기).
+배포 주소는 Supabase → Authentication → URL Configuration의 Site URL·Redirect URLs에 추가해야 로그인 링크가 동작합니다.
+
 ## 다음 단계
 
 - AI 쪼개기·AI 비서 (Supabase Edge Function + Claude API, API 키 필요)
 - 매일 반복하는 할 일, 결과물 기록, 알림/PWA
-- 배포 (Vercel 등)
