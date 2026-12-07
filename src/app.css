@@ -1,0 +1,30 @@
+:root {
+	color-scheme: light dark;
+	--bg: light-dark(#ffffff, #121318);
+	--ink: light-dark(#17181c, #f1f0ee);
+	--mut: light-dark(#5d6070, #a6a8b4);
+	--line: light-dark(#e3e3e8, #2c2e38);
+	--pane: light-dark(#f5f5f8, #1b1d25);
+	--red: light-dark(#e5482d, #ff6a4d);
+	--navy: light-dark(#23305e, #9fb0ee);
+	--soft: light-dark(#fdebe7, #3a1f1a);
+	--display: 'Black Han Sans', 'Noto Sans KR', sans-serif;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.55 'Noto Sans KR', system-ui, sans-serif; overflow-x: clip; }
+h1, h2 { font-family: var(--display); font-weight: 400; letter-spacing: -0.01em; }
+button { font: inherit; cursor: pointer; }
+input[type='text'], input[type='email'] { width: 100%; font: inherit; font-size: 16px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); }
+input:focus-visible, button:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+input[type='range'] { flex: 1; min-width: 140px; accent-color: var(--red); height: 44px; }
+.chip { font-size: 15px; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.chip:hover { border-color: var(--red); }
+.chip[aria-pressed='true'] { background: var(--red); border-color: var(--red); color: #fff; }
+.go { font-family: var(--display); font-size: 26px; min-height: 64px; padding: 8px 40px; border: 0; border-radius: 999px; background: var(--red); color: #fff; box-shadow: 0 4px 0 color-mix(in srgb, var(--red) 60%, #000); }
+.go:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--red) 60%, #000); }
+.go:disabled { opacity: 0.45; cursor: not-allowed; }
+.ghost { font-size: 15px; min-height: 44px; padding: 8px 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.ghost:hover { border-color: var(--ink); }
+.row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lvl { font-family: var(--display); font-size: 26px; width: 2.4em; text-align: right; white-space: nowrap; }
